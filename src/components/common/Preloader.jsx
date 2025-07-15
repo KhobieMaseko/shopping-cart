@@ -1,6 +1,6 @@
-import React from 'react';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Flex, Image } from '@chakra-ui/react';
+import girlGif from '/src/assets/images/Girl.gif';
 
 const Preloader = () => {
   const [loading, setLoading] = useState(true);
@@ -28,7 +28,7 @@ const Preloader = () => {
       align="center"
     >
       <Image
-        src="/src/assets/images/Girl.gif"
+        src={girlGif}
         alt="Loading..."
         maxW="200px"
         maxH="200px"

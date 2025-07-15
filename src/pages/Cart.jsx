@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import {
   Box,
   Heading,
@@ -14,15 +14,39 @@ import {
   NumberDecrementStepper,
   IconButton,
   useToast,
-  Badge
+  Badge,
 } from '@chakra-ui/react';
 import { DeleteIcon } from '@chakra-ui/icons';
 import { useCart } from '@/context/CartContext';
+import { useNavigate } from 'react-router-dom';
+import confetti from 'canvas-confetti';
 import { Link as RouterLink } from 'react-router-dom';
 
 const CartPage = () => {
   const { cart, cartTotal, cartCount, updateQuantity, removeFromCart } = useCart();
   const toast = useToast();
+  const navigate = useNavigate();
+  const confettiRef = useRef(null);
+
+  useEffect(() => {
+    // Create a full-screen confetti canvas on mount
+    const canvas = document.createElement('canvas');
+    canvas.style.position = 'fixed';
+    canvas.style.top = 0;
+    canvas.style.left = 0;
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = 9999;
+    canvas.id = 'confetti-canvas';
+    document.body.appendChild(canvas);
+    confettiRef.current = canvas;
+
+    return () => {
+      // Cleanup on unmount
+      document.body.removeChild(canvas);
+    };
+  }, []);
 
   const handleQuantityChange = (productId, newQuantity) => {
     if (newQuantity < 1) {
@@ -38,10 +62,41 @@ const CartPage = () => {
     }
   };
 
+  const handleProceedToCheckout = () => {
+    if (confettiRef.current) {
+      const myConfetti = confetti.create(confettiRef.current, {
+        resize: true,
+        useWorker: true,
+      });
+
+      myConfetti({
+        particleCount: 300,
+        spread: 120,
+        startVelocity: 40,
+        origin: { y: 0.6 },
+      });
+    }
+
+    toast({
+      title: 'Congratulations!',
+      description: 'You have successfully made your mock purchase.',
+      status: 'success',
+      duration: 4000,
+      isClosable: true,
+    });
+
+    setTimeout(() => {
+      navigate('/checkout');
+    }, 1500);
+  };
+
   return (
     <Box maxW="1200px" mx="auto" p={4} w="100%">
       <Heading as="h2" size="xl" mb={6}>
-        Your Shopping Cart <Badge colorScheme="brand" fontSize="xl" ml={2}>{cartCount}</Badge>
+        Your Shopping Cart{' '}
+        <Badge colorScheme="brand" fontSize="xl" ml={2}>
+          {cartCount}
+        </Badge>
       </Heading>
 
       {cart.length === 0 ? (
@@ -63,7 +118,7 @@ const CartPage = () => {
                     style={{
                       width: '120px',
                       height: '120px',
-                      objectFit: 'contain'
+                      objectFit: 'contain',
                     }}
                   />
                 </Box>
@@ -114,10 +169,9 @@ const CartPage = () => {
               Total: ${cartTotal.toFixed(2)}
             </Heading>
             <Button
-              colorScheme="brand"
+              colorScheme="orange"
               size="lg"
-              as={RouterLink}
-              to="/checkout"
+              onClick={handleProceedToCheckout}
               disabled={cart.length === 0}
             >
               Proceed to Checkout

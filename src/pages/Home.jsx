@@ -1,14 +1,10 @@
 import React from 'react';
-import { Box, Heading, Text, Button, chakra } from '@chakra-ui/react';
-import { motion } from 'framer-motion';
+import { Box, Heading, Text, Button, Image } from '@chakra-ui/react';
 import HeroSlider from '@/components/home/HeroSlider';
 import FeaturedCategories from '@/components/home/FeaturedCategories';
 import Preloader from '@/components/common/Preloader';
 import logoImage from '@assets/images/sy-logo1.png';
 import backgroundImage from '@assets/images/pexels-eva-bronzini-7640901.jpg';
-
-// Chakra component with Framer Motion
-const MotionImage = chakra(motion.img);
 
 const Home = () => {
   return (
@@ -46,16 +42,13 @@ const Home = () => {
             Discover our premium collection of women's clothing, designed to make you feel confident and beautiful.
           </Text>
 
-          {/* Animated logo image */}
-          <MotionImage
+          {/* Static logo image without animation */}
+          <Image
             src={logoImage}
             alt="Siki Yola Boutique Logo"
             mx="auto"
             mb={8}
             height="300px"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
           />
 
           <Button
